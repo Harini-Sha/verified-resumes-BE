@@ -8,6 +8,13 @@ coverage/
 .env
 .env.local
 
+# Firebase Service Account Keys
+serviceAccountKey.json
+*-service-account*.json
+
+# Uploaded files
+uploads/
+
 # Logs
 npm-debug.log*
 yarn-debug.log*

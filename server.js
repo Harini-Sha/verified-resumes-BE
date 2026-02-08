@@ -14,8 +14,34 @@ app.use(cors({
   origin: process.env.FRONTEND_URL || "http://localhost:3000", // Update with your frontend URL
   credentials: true
 }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+
+// Body parsing middleware - must be before routes
+// Handle JSON bodies
+app.use(express.json({ 
+  limit: '10mb',
+  strict: false, // Allow non-strict JSON
+  type: 'application/json'
+}));
+
+// Handle URL-encoded bodies
+app.use(express.urlencoded({ 
+  extended: true, 
+  limit: '10mb',
+  type: 'application/x-www-form-urlencoded'
+}));
+
+// Request logging middleware (for debugging)
+app.use((req, res, next) => {
+  if (req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH') {
+    console.log(`\n[${req.method}] ${req.path}`);
+    console.log('Content-Type:', req.headers['content-type'] || 'not set');
+    console.log('Body present:', req.body ? 'Yes' : 'No');
+    if (req.body && typeof req.body === 'object') {
+      console.log('Body keys:', Object.keys(req.body));
+    }
+  }
+  next();
+});
 
 // Health check endpoint
 app.get("/", (req, res) => {

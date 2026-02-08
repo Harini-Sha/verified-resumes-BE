@@ -1,5 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -21,4 +22,7 @@ const app = initializeApp(firebaseConfig);
 // Initialize Firestore
 const db = getFirestore(app);
 
-export { app, db };
+// Initialize Firebase Storage
+const storage = getStorage(app);
+
+export { app, db, storage };

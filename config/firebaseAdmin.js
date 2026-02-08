@@ -12,8 +12,25 @@ try {
     adminApp = admin.app();
     console.log("[FIREBASE ADMIN] Using existing Firebase Admin instance");
   } else {
-    // Option 1: Use service account key from environment variable (JSON string)
-    if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
+    // Option 1: Use base64 encoded service account (Railway-friendly)
+    if (process.env.FIREBASE_SERVICE_ACCOUNT_BASE64) {
+      try {
+        const serviceAccountJson = Buffer.from(
+          process.env.FIREBASE_SERVICE_ACCOUNT_BASE64,
+          'base64'
+        ).toString('utf-8');
+        const serviceAccount = JSON.parse(serviceAccountJson);
+        adminApp = admin.initializeApp({
+          credential: admin.credential.cert(serviceAccount),
+          storageBucket: process.env.FIREBASE_STORAGE_BUCKET
+        });
+        console.log("[FIREBASE ADMIN] Initialized with base64 encoded service account");
+      } catch (decodeError) {
+        console.error("[FIREBASE ADMIN] Error decoding base64 service account:", decodeError.message);
+      }
+    }
+    // Option 2: Use service account key from environment variable (JSON string)
+    else if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
       try {
         const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
         adminApp = admin.initializeApp({
@@ -25,7 +42,7 @@ try {
         console.error("[FIREBASE ADMIN] Error parsing service account key:", parseError.message);
       }
     }
-    // Option 2: Use service account file path
+    // Option 3: Use service account file path
     else if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
       adminApp = admin.initializeApp({
         credential: admin.credential.applicationDefault(),
